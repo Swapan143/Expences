@@ -1,0 +1,174 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Expense;
+use App\Models\ExpenseCategory;
+use App\Models\Setting;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+use stdClass;
+
+class DashboardController extends Controller
+{
+    /**
+     * Show expense totals, recent activity, and charts.
+     */
+    public function index(): View
+    {
+        $today = now()->toDateString();
+        $yesterday = now()->subDay()->toDateString();
+        $monthStart = now()->startOfMonth()->toDateString();
+        $monthEnd = now()->endOfMonth()->toDateString();
+        $previousMonth = now()->subMonthNoOverflow();
+        $previousStart = $previousMonth->copy()->startOfMonth()->toDateString();
+        $previousEnd = $previousMonth->copy()->endOfMonth()->toDateString();
+        $yearStart = now()->startOfYear()->toDateString();
+        $yearEnd = now()->endOfYear()->toDateString();
+
+        $totals = $this->totals($today, $yesterday, $monthStart, $monthEnd, $previousStart, $previousEnd);
+        $symbol = Setting::getValue('currency_symbol', '₹') ?? '₹';
+
+        return view('admin.dashboard.index', [
+            'formatMoney' => fn (mixed $amount): string => $symbol.number_format((float) $amount, 2),
+            'todayTotal' => $totals->today_total,
+            'yesterdayTotal' => $totals->yesterday_total,
+            'currentMonthTotal' => $totals->current_month_total,
+            'previousMonthTotal' => $totals->previous_month_total,
+            'overallTotal' => $totals->overall_total,
+            'categoryCount' => ExpenseCategory::query()->count(),
+            'todayExpenses' => $this->expensesOn($today),
+            'recentExpenses' => $this->recentExpenses(),
+            'monthlyChart' => $this->monthlyChart($yearStart, $yearEnd),
+            'categoryChart' => $this->categoryChart($monthStart, $monthEnd),
+            'chartYear' => now()->year,
+        ]);
+    }
+
+    /**
+     * @return stdClass{today_total: mixed, yesterday_total: mixed, current_month_total: mixed, previous_month_total: mixed, overall_total: mixed}
+     */
+    private function totals(
+        string $today,
+        string $yesterday,
+        string $monthStart,
+        string $monthEnd,
+        string $previousStart,
+        string $previousEnd,
+    ): stdClass {
+        $date = $this->expenseDateExpression();
+
+        return Expense::query()->toBase()
+            ->selectRaw(
+                "coalesce(sum(case when {$date} = ? then amount else 0 end), 0) as today_total,
+                coalesce(sum(case when {$date} = ? then amount else 0 end), 0) as yesterday_total,
+                coalesce(sum(case when {$date} between ? and ? then amount else 0 end), 0) as current_month_total,
+                coalesce(sum(case when {$date} between ? and ? then amount else 0 end), 0) as previous_month_total,
+                coalesce(sum(amount), 0) as overall_total",
+                [$today, $yesterday, $monthStart, $monthEnd, $previousStart, $previousEnd],
+            )
+            ->first();
+    }
+
+    /**
+     * @return Collection<int, Expense>
+     */
+    private function expensesOn(string $date): Collection
+    {
+        return Expense::query()
+            ->with('category:id,name')
+            ->whereRaw($this->expenseDateExpression().' = ?', [$date])
+            ->latest('id')
+            ->get();
+    }
+
+    /**
+     * @return Collection<int, Expense>
+     */
+    private function recentExpenses(): Collection
+    {
+        return Expense::query()
+            ->with('category:id,name')
+            ->latest('expense_date')
+            ->latest('id')
+            ->limit(8)
+            ->get();
+    }
+
+    /**
+     * @return array{labels: array<int, string>, values: array<int, float>}
+     */
+    private function monthlyChart(string $yearStart, string $yearEnd): array
+    {
+        $month = $this->monthExpression();
+
+        $rows = Expense::query()
+            ->whereRaw($this->expenseDateExpression().' between ? and ?', [$yearStart, $yearEnd])
+            ->selectRaw($month.' as month_number, sum(amount) as total')
+            ->groupByRaw($month)
+            ->toBase()
+            ->get();
+
+        $totals = [];
+
+        foreach ($rows as $row) {
+            $totals[(int) $row->month_number] = (float) $row->total;
+        }
+
+        $labels = [];
+        $values = [];
+
+        foreach (range(1, 12) as $monthNumber) {
+            $labels[] = Carbon::create(now()->year, $monthNumber, 1)->format('M');
+            $values[] = $totals[$monthNumber] ?? 0;
+        }
+
+        return [
+            'labels' => $labels,
+            'values' => $values,
+        ];
+    }
+
+    /**
+     * @return array{labels: array<int, string>, values: array<int, float>}
+     */
+    private function categoryChart(string $monthStart, string $monthEnd): array
+    {
+        $rows = Expense::query()
+            ->select('expense_category_id')
+            ->selectRaw('sum(amount) as total')
+            ->whereRaw($this->expenseDateExpression().' between ? and ?', [$monthStart, $monthEnd])
+            ->groupBy('expense_category_id')
+            ->orderByDesc('total')
+            ->with('category:id,name')
+            ->get();
+
+        return [
+            'labels' => $rows->map(fn (Expense $expense): string => $expense->category?->name ?? 'Uncategorised')->all(),
+            'values' => $rows->map(fn (Expense $expense): float => (float) $expense->total)->all(),
+        ];
+    }
+
+    private function monthExpression(): string
+    {
+        return match (DB::connection()->getDriverName()) {
+            'sqlite' => "cast(strftime('%m', expense_date) as integer)",
+            default => 'month(expense_date)',
+        };
+    }
+
+    /**
+     * SQLite stores the date cast as a datetime string, so equality needs date().
+     * MySQL date columns stay bare so the expense_date index can be used.
+     */
+    private function expenseDateExpression(): string
+    {
+        return match (DB::connection()->getDriverName()) {
+            'sqlite' => 'date(expense_date)',
+            default => 'expense_date',
+        };
+    }
+}

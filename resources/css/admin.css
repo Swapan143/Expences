@@ -1,0 +1,248 @@
+@import 'bootstrap/dist/css/bootstrap.css';
+@import '@fortawesome/fontawesome-free/css/all.css';
+
+:root {
+    --ink: #102a2b;
+    --teal: #0f766e;
+    --paper: #f3f5f4;
+    --sidebar-width: 16.5rem;
+}
+
+body {
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.btn-teal {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #fff;
+}
+
+.btn-teal:hover,
+.btn-teal:focus {
+    background: #0c5f59;
+    border-color: #0c5f59;
+    color: #fff;
+}
+
+.admin-shell {
+    min-height: 100vh;
+}
+
+.admin-sidebar {
+    --bs-offcanvas-bg: var(--ink);
+    --bs-offcanvas-color: #fff;
+    width: var(--sidebar-width);
+    background-color: var(--ink);
+    color: #fff;
+}
+
+.admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.admin-brand:hover {
+    color: #fff;
+}
+
+.admin-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.admin-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.admin-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 0.7rem;
+    color: rgba(255, 255, 255, 0.78);
+    text-decoration: none;
+}
+
+.admin-nav-link:hover,
+.admin-nav-link.active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.admin-nav-link.disabled {
+    opacity: 0.45;
+}
+
+.admin-main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+}
+
+.admin-header,
+.admin-footer {
+    background: #fff;
+}
+
+.admin-content {
+    flex: 1 1 auto;
+}
+
+.admin-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.admin-sidebar .offcanvas-body {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    overflow-y: auto;
+    background-color: transparent;
+}
+
+@media (min-width: 992px) {
+    .admin-sidebar.offcanvas-lg {
+        position: sticky;
+        top: 0;
+        flex: 0 0 var(--sidebar-width);
+        width: var(--sidebar-width);
+        height: 100vh;
+        background-color: var(--ink) !important;
+        border-right: 0;
+        visibility: visible;
+        transform: none;
+    }
+
+    .admin-sidebar.offcanvas-lg .offcanvas-body {
+        padding: 1rem !important;
+        background-color: transparent !important;
+    }
+}
+
+.login-shell {
+    display: grid;
+    grid-template-columns: minmax(280px, 1.05fr) minmax(320px, 0.95fr);
+    min-height: 100vh;
+}
+
+.login-brand {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3rem;
+    background:
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.45), transparent 42%),
+        var(--ink);
+    color: #fff;
+}
+
+.login-brand .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.9rem;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.login-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+}
+
+.login-card {
+    width: min(100%, 420px);
+}
+
+.panel-card,
+.stat-card {
+    height: 100%;
+    background: #fff;
+    border: 1px solid #e6ecea;
+    border-radius: 0.9rem;
+}
+
+.stat-card {
+    padding: 1rem 1.1rem;
+}
+
+.stat-label {
+    color: #5f6f6d;
+    font-size: 0.85rem;
+}
+
+.stat-value {
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.chart-box {
+    position: relative;
+    height: 280px;
+}
+
+@media print {
+    .admin-sidebar,
+    .admin-header,
+    .admin-footer,
+    .no-print {
+        display: none !important;
+    }
+
+    .admin-shell,
+    .admin-main,
+    .admin-content {
+        display: block;
+        width: auto;
+        margin: 0;
+        padding: 0;
+        background: #fff;
+    }
+
+    .panel-card,
+    .stat-card {
+        border: 0;
+        box-shadow: none;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .login-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .login-brand {
+        gap: 1.5rem;
+        min-height: auto;
+        padding: 2rem 1.5rem;
+    }
+}

@@ -1,0 +1,37 @@
+<?php
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+test('admins see their menu and not super admin items', function () {
+    $admin = User::factory()->create([
+        'name' => 'Asha Admin',
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSee('Dashboard')
+        ->assertSee('Expenses')
+        ->assertSee('Reports')
+        ->assertSee('Log out')
+        ->assertSee('Asha Admin')
+        ->assertSee('aria-current="page"', false)
+        ->assertDontSee('Categories')
+        ->assertDontSee('Users')
+        ->assertDontSee('Settings');
+});
+
+test('super admins see the full menu', function () {
+    $admin = User::factory()->superAdmin()->create();
+
+    $this->actingAs($admin)
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSee('Categories')
+        ->assertSee('Users')
+        ->assertSee('Settings')
+        ->assertSee(config('app.name'));
+});
