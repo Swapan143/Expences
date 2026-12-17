@@ -178,6 +178,39 @@ test('the csv download includes the filtered rows and the total', function () {
     $response->assertDownload('expense-report-daily-2026-12-16.csv');
 });
 
+test('a weekly settlement shows who paid and who receives', function () {
+    $bina = User::factory()->create(['name' => 'Bina']);
+    $mina = User::factory()->create(['name' => 'Mina']);
+    $rafi = User::factory()->create(['name' => 'Rafi']);
+    $nila = User::factory()->create(['name' => 'Nila']);
+    $food = ExpenseCategory::factory()->create();
+
+    foreach ([[$bina, 100], [$mina, 100], [$rafi, 200], [$nila, 0]] as [$person, $amount]) {
+        if ($amount === 0) {
+            continue;
+        }
+
+        Expense::factory()->create([
+            'expense_category_id' => $food->id,
+            'created_by' => $person->id,
+            'expense_date' => '2026-12-16',
+            'amount' => $amount,
+            'title' => $person->name.' bill',
+        ]);
+    }
+
+    $this->travelTo('2026-12-16');
+
+    $this->actingAs($bina)
+        ->get(route('admin.reports.index', ['type' => ReportType::Weekly->value]))
+        ->assertOk()
+        ->assertSee('Settlement')
+        ->assertSee('data-paid="200.00"', false)
+        ->assertSee('data-receives="100.00"', false)
+        ->assertSee('data-pays="100.00"', false)
+        ->assertSeeInOrder(['Mina', 'Nila', 'Rafi']);
+});
+
 /**
  * @return array{food: ExpenseCategory, owner: User}
  */

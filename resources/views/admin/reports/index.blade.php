@@ -22,7 +22,7 @@
     </div>
 
     <section class="panel-card p-2 mb-3 no-print">
-        <form method="GET" action="{{ route('admin.reports.index') }}" class="row g-2 align-items-end">
+        <form method="GET" action="{{ route('admin.reports.index') }}" class="row g-3 align-items-end">
             <div class="col-md-4">
                 <label for="type" class="form-label">Report</label>
                 <select id="type" name="type" class="form-select">
@@ -49,22 +49,22 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <label for="from" class="form-label">From</label>
                 <input id="from" name="from" type="date" value="{{ $filters['from'] }}" class="form-control">
             </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <label for="to" class="form-label">To</label>
                 <input id="to" name="to" type="date" value="{{ $filters['to'] }}" class="form-control">
             </div>
-            <div class="col-md-6 d-flex gap-2">
+            <div class="col-md-4 d-flex gap-2">
                 <button class="btn btn-teal" type="submit">Filter</button>
                 <a class="btn btn-outline-secondary" href="{{ route('admin.reports.index', ['type' => $type->value]) }}">Reset</a>
             </div>
         </form>
     </section>
 
-    <section class="row g-2 mb-2">
+    <section class="row g-3 mb-2">
         <div class="col-sm-6 col-lg-4">
             <article class="stat-card">
                 <div class="stat-label">Total</div>
@@ -79,8 +79,41 @@
         </div>
     </section>
 
-    <section class="panel-card p-2 mb-3">
-        <h3 class="h5 mb-3">Summary</h3>
+    <section class="panel-card p-2 mb-2">
+        <h3 class="h6 mb-2">Settlement</h3>
+        <p class="text-secondary small mb-2">Everyone splits this total equally. A person who paid more than that share receives the difference.</p>
+        @if ($settlement === [])
+            <p class="text-secondary mb-0">No people to settle.</p>
+        @else
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Person</th>
+                            <th class="text-end">Paid</th>
+                            <th class="text-end">Equal share</th>
+                            <th class="text-end">Receives</th>
+                            <th class="text-end">Pays</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($settlement as $person)
+                            <tr>
+                                <td class="fw-semibold">{{ $person['name'] }}</td>
+                                <td class="text-end" data-paid="{{ number_format($person['paid'], 2, '.', '') }}">{{ $formatMoney($person['paid']) }}</td>
+                                <td class="text-end">{{ $formatMoney($person['share']) }}</td>
+                                <td class="text-end" data-receives="{{ number_format($person['receives'], 2, '.', '') }}">{{ $formatMoney($person['receives']) }}</td>
+                                <td class="text-end" data-pays="{{ number_format($person['pays'], 2, '.', '') }}">{{ $formatMoney($person['pays']) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+
+    <section class="panel-card p-2 mb-2">
+        <h3 class="h6 mb-2">Summary</h3>
         @if ($groups === [])
             <p class="text-secondary mb-0">No expenses match this report.</p>
         @else

@@ -7,7 +7,7 @@
     <h2 class="h5 mb-0">Welcome, {{ auth()->user()->name }}</h2>
     <p class="text-secondary small mb-2">You are signed in to the admin panel.</p>
 
-    <div class="row g-2 mb-2">
+    <div class="row g-3 mb-3">
         <div class="col-sm-6 col-xl-4">
             <article class="stat-card">
                 <p class="stat-label mb-1"><i class="fa-solid fa-calendar-day me-2"></i>Today</p>
@@ -46,7 +46,7 @@
         </div>
     </div>
 
-    <div class="row g-2 mb-2">
+    <div class="row g-3 mb-3">
         <div class="col-lg-7">
             <section class="panel-card p-2">
                 <h3 class="h6 mb-2">Monthly expenses · {{ $chartYear }}</h3>
@@ -69,7 +69,7 @@
         </div>
     </div>
 
-    <div class="row g-2">
+    <div class="row g-3">
         <div class="col-lg-5">
             <section class="panel-card p-2">
                 <h3 class="h6 mb-2">Today's expense summary</h3>

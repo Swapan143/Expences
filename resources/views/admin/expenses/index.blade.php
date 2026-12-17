@@ -16,7 +16,7 @@
     </div>
 
     <section class="panel-card p-2 mb-3">
-        <form id="expense-filters" method="GET" action="{{ route('admin.expenses.index') }}" class="row g-2 align-items-end">
+        <form id="expense-filters" method="GET" action="{{ route('admin.expenses.index') }}" class="row g-3 align-items-end">
             <div class="col-md-4">
                 <label for="search" class="form-label">Search</label>
                 <input id="search" name="search" type="search" value="{{ $filters['search'] }}" class="form-control" maxlength="100">

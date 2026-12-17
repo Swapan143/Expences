@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\PaymentMethod;
 use App\Enums\ReportType;
 use App\Http\Controllers\Controller;
+use App\Enums\UserStatus;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -43,6 +45,7 @@ class ReportController extends Controller
             'categories' => ExpenseCategory::query()->orderBy('name')->get(['id', 'name']),
             'paymentMethods' => PaymentMethod::cases(),
             'filters' => $report['filters'],
+            'settlement' => $this->settlement($report['expenses']()),
         ]);
     }
 
@@ -245,6 +248,58 @@ class ReportController extends Controller
             ReportType::cases(),
             fn (ReportType $type): bool => ! $type->superAdminOnly() || (bool) $request->user()?->isSuperAdmin(),
         ));
+    }
+
+    /**
+     * Split the report total equally across active people and anyone who paid.
+     *
+     * @param  Builder<Expense>  $expenses
+     * @return list<array{name: string, paid: float, share: float, receives: float, pays: float}>
+     */
+    private function settlement(Builder $expenses): array
+    {
+        $paidByUser = $expenses
+            ->clone()
+            ->reorder()
+            ->select('created_by')
+            ->selectRaw('sum(amount) as paid')
+            ->groupBy('created_by')
+            ->pluck('paid', 'created_by');
+
+        $people = User::query()
+            ->where('status', UserStatus::Active)
+            ->orWhereIn('id', $paidByUser->keys()->filter())
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        if ($people->isEmpty()) {
+            return [];
+        }
+
+        $paidCents = [];
+        $totalCents = 0;
+
+        foreach ($people as $person) {
+            $cents = (int) round(((float) ($paidByUser[$person->id] ?? 0)) * 100);
+            $paidCents[$person->id] = $cents;
+            $totalCents += $cents;
+        }
+
+        $share = intdiv($totalCents, $people->count());
+        $remainder = $totalCents % $people->count();
+
+        return $people->values()->map(function (User $person, int $index) use ($paidCents, $share, $remainder): array {
+            $personShare = $share + ($index < $remainder ? 1 : 0);
+            $balance = $paidCents[$person->id] - $personShare;
+
+            return [
+                'name' => $person->name,
+                'paid' => $paidCents[$person->id] / 100,
+                'share' => $personShare / 100,
+                'receives' => $balance > 0 ? $balance / 100 : 0.0,
+                'pays' => $balance < 0 ? abs($balance) / 100 : 0.0,
+            ];
+        })->all();
     }
 
     private function moneyFormatter(): callable
