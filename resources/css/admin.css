@@ -184,10 +184,14 @@ body {
 
 .panel-card,
 .stat-card {
-    height: 100%;
     background: #fff;
     border: 1px solid #e6ecea;
     border-radius: 0.9rem;
+}
+
+.stat-card,
+.row > [class*="col"] > .panel-card {
+    height: 100%;
 }
 
 .stat-card {
