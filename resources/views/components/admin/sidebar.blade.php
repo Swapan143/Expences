@@ -17,7 +17,7 @@
     </div>
 
     <div class="offcanvas-body">
-        <a class="admin-brand mb-4" href="{{ route('admin.dashboard') }}">
+        <a class="admin-brand mb-2" href="{{ route('admin.dashboard') }}">
             <span class="admin-brand-mark" aria-hidden="true">
                 <i class="fa-solid fa-wallet"></i>
             </span>

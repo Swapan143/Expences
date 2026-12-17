@@ -4,7 +4,7 @@
 @section('page', 'Users')
 
 @section('content')
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
         <div>
             <h2 class="h3 mb-1">Users</h2>
             <p class="text-secondary mb-0">The last active super admin stays active. An account that recorded expenses is deactivated instead of deleted.</p>
@@ -15,7 +15,7 @@
         </a>
     </div>
 
-    <section class="panel-card p-3 p-lg-4 mb-3">
+    <section class="panel-card p-2 mb-3">
         <form method="GET" action="{{ route('admin.users.index') }}" class="row g-2 align-items-end">
             <div class="col-md-4">
                 <label for="search" class="form-label">Search</label>
@@ -46,7 +46,7 @@
         </form>
     </section>
 
-    <section class="panel-card p-3 p-lg-4">
+    <section class="panel-card p-2">
         @if ($accounts->isEmpty())
             <p class="text-secondary mb-0">
                 {{ $search === '' && $role === '' && $status === '' ? 'No users yet.' : 'No users match this filter.' }}

@@ -4,12 +4,12 @@
 @section('page', 'Settings')
 
 @section('content')
-    <div class="mb-4">
+    <div class="mb-2">
         <h2 class="h3 mb-1">Settings</h2>
         <p class="text-secondary mb-0">The application name appears in the sidebar and page title. Amounts use the currency symbol.</p>
     </div>
 
-    <div class="panel-card p-3 p-lg-4">
+    <div class="panel-card p-2">
         <form method="POST" action="{{ route('admin.settings.update') }}">
             @csrf
             @method('PUT')

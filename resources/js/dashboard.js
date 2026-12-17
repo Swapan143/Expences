@@ -1,6 +1,6 @@
 import Chart from 'chart.js/auto';
 
-const palette = ['#0f766e', '#0e7490', '#b45309', '#9f1239', '#365314', '#1d4ed8', '#6d28d9', '#44403c', '#115e59', '#0f172a'];
+const palette = ['#3a4148', '#6b7280', '#9ca3af', '#4b5563', '#374151', '#d1d5db', '#1f2937', '#78716c', '#57534e', '#23272b'];
 
 const monthly = document.getElementById('monthly-expense-chart');
 
@@ -14,7 +14,7 @@ if (monthly) {
             datasets: [{
                 label: 'Expenses',
                 data: data.values,
-                backgroundColor: '#0f766e',
+                backgroundColor: '#3a4148',
                 borderRadius: 6,
                 maxBarThickness: 28,
             }],

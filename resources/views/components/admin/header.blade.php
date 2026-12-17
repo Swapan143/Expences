@@ -1,10 +1,10 @@
 @props(['title' => 'Dashboard'])
 
-<header {{ $attributes->merge(['class' => 'admin-header border-bottom']) }}>
-    <div class="d-flex align-items-center justify-content-between gap-3 px-3 px-lg-4 py-3">
+<header {{ $attributes->merge(['class' => 'admin-header']) }}>
+    <div class="d-flex align-items-center justify-content-between gap-2 px-3 py-2">
         <div class="d-flex align-items-center gap-2">
             <button
-                class="btn btn-outline-secondary d-lg-none"
+                class="btn btn-outline-light d-lg-none"
                 type="button"
                 data-bs-toggle="offcanvas"
                 data-bs-target="#adminSidebar"
@@ -17,7 +17,7 @@
         </div>
 
         <div class="dropdown">
-            <button class="btn btn-light border dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <button class="btn btn-sm btn-light border dropdown-toggle d-flex align-items-center gap-2 py-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                 <span class="admin-avatar" aria-hidden="true">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
                 <span class="d-none d-sm-inline text-start lh-sm">
                     <span class="d-block fw-semibold">{{ auth()->user()->name }}</span>

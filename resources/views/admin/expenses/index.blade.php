@@ -4,7 +4,7 @@
 @section('page', 'Expenses')
 
 @section('content')
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
         <div>
             <h2 class="h3 mb-1">Expenses</h2>
             <p class="text-secondary mb-0">The list is shared. You can change the expenses you are allowed to manage.</p>
@@ -15,7 +15,7 @@
         </a>
     </div>
 
-    <section class="panel-card p-3 p-lg-4 mb-3">
+    <section class="panel-card p-2 mb-3">
         <form id="expense-filters" method="GET" action="{{ route('admin.expenses.index') }}" class="row g-2 align-items-end">
             <div class="col-md-4">
                 <label for="search" class="form-label">Search</label>
@@ -54,7 +54,7 @@
         </form>
     </section>
 
-    <section id="expense-results" class="panel-card p-3 p-lg-4">
+    <section id="expense-results" class="panel-card p-2">
         @include('admin.expenses.results')
     </section>
 

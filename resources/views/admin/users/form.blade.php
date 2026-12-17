@@ -1,12 +1,12 @@
-<div class="mb-4">
+<div class="mb-2">
     <a class="small text-decoration-none" href="{{ route('admin.users.index') }}">
         <i class="fa-solid fa-arrow-left me-1"></i>
         Back to users
     </a>
 </div>
 
-<div class="panel-card p-3 p-lg-4">
-    <h2 class="h4 mb-4">{{ $heading }}</h2>
+<div class="panel-card p-2">
+    <h2 class="h5 mb-2">{{ $heading }}</h2>
 
     <form method="POST" action="{{ $account->exists ? route('admin.users.update', $account) : route('admin.users.store') }}">
         @csrf

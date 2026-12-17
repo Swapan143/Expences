@@ -4,7 +4,7 @@
 @section('page', 'Reports')
 
 @section('content')
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
         <div>
             <h2 class="h3 mb-1">{{ $type->label() }} expense report</h2>
             <p class="text-secondary mb-0">Totals follow the filters. The CSV includes every matching expense.</p>
@@ -21,7 +21,7 @@
         </div>
     </div>
 
-    <section class="panel-card p-3 p-lg-4 mb-3 no-print">
+    <section class="panel-card p-2 mb-3 no-print">
         <form method="GET" action="{{ route('admin.reports.index') }}" class="row g-2 align-items-end">
             <div class="col-md-4">
                 <label for="type" class="form-label">Report</label>
@@ -64,7 +64,7 @@
         </form>
     </section>
 
-    <section class="row g-3 mb-3">
+    <section class="row g-2 mb-2">
         <div class="col-sm-6 col-lg-4">
             <article class="stat-card">
                 <div class="stat-label">Total</div>
@@ -79,7 +79,7 @@
         </div>
     </section>
 
-    <section class="panel-card p-3 p-lg-4 mb-3">
+    <section class="panel-card p-2 mb-3">
         <h3 class="h5 mb-3">Summary</h3>
         @if ($groups === [])
             <p class="text-secondary mb-0">No expenses match this report.</p>
@@ -107,7 +107,7 @@
         @endif
     </section>
 
-    <section class="panel-card p-3 p-lg-4">
+    <section class="panel-card p-2">
         <h3 class="h5 mb-3">Expenses</h3>
         @if ($expenses->isEmpty())
             <p class="text-secondary mb-0">No expenses match this report.</p>

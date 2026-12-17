@@ -1,12 +1,12 @@
-<div class="mb-4">
+<div class="mb-2">
     <a class="small text-decoration-none" href="{{ route('admin.categories.index') }}">
         <i class="fa-solid fa-arrow-left me-1"></i>
         Back to categories
     </a>
 </div>
 
-<div class="panel-card p-3 p-lg-4">
-    <h2 class="h4 mb-4">{{ $heading }}</h2>
+<div class="panel-card p-2">
+    <h2 class="h5 mb-2">{{ $heading }}</h2>
 
     <form method="POST" action="{{ $category->exists ? route('admin.categories.update', $category) : route('admin.categories.store') }}">
         @csrf
@@ -45,7 +45,7 @@
             @enderror
         </div>
 
-        <div class="mb-4">
+        <div class="mb-2">
             <label for="status" class="form-label">Status</label>
             <select id="status" name="status" class="form-select @error('status') is-invalid @enderror" required>
                 @foreach (\App\Enums\CategoryStatus::cases() as $option)

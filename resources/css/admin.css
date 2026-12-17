@@ -2,10 +2,11 @@
 @import '@fortawesome/fontawesome-free/css/all.css';
 
 :root {
-    --ink: #102a2b;
-    --teal: #0f766e;
-    --paper: #f3f5f4;
-    --sidebar-width: 16.5rem;
+    --ink: #1a1d21;
+    --teal: #2a3036;
+    --gold: #f4f5f6;
+    --paper: #f3f4f6;
+    --sidebar-width: 12.75rem;
 }
 
 body {
@@ -21,8 +22,8 @@ body {
 
 .btn-teal:hover,
 .btn-teal:focus {
-    background: #0c5f59;
-    border-color: #0c5f59;
+    background: #1a1d21;
+    border-color: #1a1d21;
     color: #fff;
 }
 
@@ -41,10 +42,12 @@ body {
 .admin-brand {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.55rem;
     color: #fff;
     text-decoration: none;
     font-weight: 600;
+    font-size: 0.92rem;
+    line-height: 1.2;
 }
 
 .admin-brand:hover {
@@ -55,9 +58,10 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 0.75rem;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.55rem;
+    flex: 0 0 2rem;
     background: rgba(255, 255, 255, 0.12);
 }
 
@@ -70,17 +74,23 @@ body {
 .admin-nav-link {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.7rem 0.85rem;
-    border-radius: 0.7rem;
+    gap: 0.5rem;
+    padding: 0.4rem 0.65rem;
+    border-radius: 0.5rem;
+    font-size: 0.92rem;
     color: rgba(255, 255, 255, 0.78);
     text-decoration: none;
 }
 
-.admin-nav-link:hover,
-.admin-nav-link.active {
+.admin-nav-link:hover {
     color: #fff;
     background: rgba(255, 255, 255, 0.1);
+}
+
+.admin-nav-link.active {
+    color: #1a1d21;
+    background: var(--gold);
+    font-weight: 600;
 }
 
 .admin-nav-link.disabled {
@@ -95,7 +105,16 @@ body {
     min-height: 100vh;
 }
 
-.admin-header,
+.admin-header {
+    background: #2f3640;
+    color: #fff;
+    box-shadow: 0 1px 0 rgba(26, 29, 33, 0.2);
+}
+
+.admin-header h1 {
+    color: #fff;
+}
+
 .admin-footer {
     background: #fff;
 }
@@ -104,12 +123,40 @@ body {
     flex: 1 1 auto;
 }
 
+.admin-content .form-label {
+    margin-bottom: 0.2rem;
+    font-size: 0.8rem;
+}
+
+.admin-content .form-control,
+.admin-content .form-select {
+    min-height: 0;
+    padding-top: 0.28rem;
+    padding-bottom: 0.28rem;
+    font-size: 0.9rem;
+}
+
+.admin-content .table > :not(caption) > * > * {
+    padding: 0.35rem 0.5rem;
+}
+
+.admin-content .g-3 {
+    --bs-gutter-x: 0.5rem;
+    --bs-gutter-y: 0.5rem;
+}
+
+.admin-content .btn {
+    --bs-btn-padding-y: 0.25rem;
+    --bs-btn-padding-x: 0.65rem;
+    --bs-btn-font-size: 0.875rem;
+}
+
 .admin-avatar {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 1.75rem;
+    height: 1.75rem;
     border-radius: 999px;
     background: var(--ink);
     color: #fff;
@@ -120,7 +167,7 @@ body {
 .admin-sidebar .offcanvas-body {
     display: flex;
     flex-direction: column;
-    padding: 1rem;
+    padding: 0.75rem;
     overflow-y: auto;
     background-color: transparent;
 }
@@ -139,7 +186,7 @@ body {
     }
 
     .admin-sidebar.offcanvas-lg .offcanvas-body {
-        padding: 1rem !important;
+        padding: 0.75rem !important;
         background-color: transparent !important;
     }
 }
@@ -156,7 +203,7 @@ body {
     justify-content: space-between;
     padding: 3rem;
     background:
-        radial-gradient(circle at top left, rgba(15, 118, 110, 0.45), transparent 42%),
+        radial-gradient(circle at top left, rgba(255, 255, 255, 0.08), transparent 42%),
         var(--ink);
     color: #fff;
 }
@@ -186,7 +233,7 @@ body {
 .stat-card {
     background: #fff;
     border: 1px solid #e6ecea;
-    border-radius: 0.9rem;
+    border-radius: 0.65rem;
 }
 
 .stat-card,
@@ -195,23 +242,23 @@ body {
 }
 
 .stat-card {
-    padding: 1rem 1.1rem;
+    padding: 0.65rem 0.75rem;
 }
 
 .stat-label {
     color: #5f6f6d;
-    font-size: 0.85rem;
+    font-size: 0.75rem;
 }
 
 .stat-value {
-    font-size: 1.35rem;
+    font-size: 1.15rem;
     font-weight: 600;
     line-height: 1.2;
 }
 
 .chart-box {
     position: relative;
-    height: 280px;
+    height: 200px;
 }
 
 @media print {

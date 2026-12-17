@@ -13,7 +13,7 @@
         <div class="admin-main">
             <x-admin.header :title="$__env->yieldContent('page', 'Dashboard')" />
 
-            <main class="admin-content p-3 p-lg-4">
+            <main class="admin-content p-2">
                 @if (session('status'))
                     <div @class([
                         'alert',
