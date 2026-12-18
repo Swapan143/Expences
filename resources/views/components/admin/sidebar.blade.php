@@ -3,6 +3,7 @@
     $items = [
         ['label' => 'Dashboard', 'icon' => 'fa-solid fa-gauge-high', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'superAdminOnly' => false],
         ['label' => 'Expenses', 'icon' => 'fa-solid fa-receipt', 'route' => 'admin.expenses.index', 'active' => 'admin.expenses.*', 'superAdminOnly' => false],
+        ['label' => 'Calendar', 'icon' => 'fa-solid fa-calendar-days', 'route' => 'admin.calendar.index', 'active' => 'admin.calendar.*', 'superAdminOnly' => false],
         ['label' => 'Categories', 'icon' => 'fa-solid fa-tags', 'route' => 'admin.categories.index', 'active' => 'admin.categories.*', 'superAdminOnly' => true],
         ['label' => 'Reports', 'icon' => 'fa-solid fa-chart-column', 'route' => 'admin.reports.index', 'active' => 'admin.reports.*', 'superAdminOnly' => false],
         ['label' => 'Users', 'icon' => 'fa-solid fa-user-gear', 'route' => 'admin.users.index', 'active' => 'admin.users.*', 'superAdminOnly' => true],

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +31,7 @@ class DashboardController extends Controller
         $yearEnd = now()->endOfYear()->toDateString();
 
         $totals = $this->totals($today, $yesterday, $monthStart, $monthEnd, $previousStart, $previousEnd);
+        $pending = $this->pendingSummary(request()->user());
         $symbol = Setting::getValue('currency_symbol', '₹') ?? '₹';
 
         return view('admin.dashboard.index', [
@@ -40,6 +42,8 @@ class DashboardController extends Controller
             'previousMonthTotal' => $totals->previous_month_total,
             'overallTotal' => $totals->overall_total,
             'categoryCount' => ExpenseCategory::query()->count(),
+            'pendingCount' => $pending->pending_count,
+            'pendingTotal' => $pending->pending_total,
             'todayExpenses' => $this->expensesOn($today),
             'recentExpenses' => $this->recentExpenses(),
             'monthlyChart' => $this->monthlyChart($yearStart, $yearEnd),
@@ -61,7 +65,7 @@ class DashboardController extends Controller
     ): stdClass {
         $date = $this->expenseDateExpression();
 
-        return Expense::query()->toBase()
+        return Expense::query()->approved()->toBase()
             ->selectRaw(
                 "coalesce(sum(case when {$date} = ? then amount else 0 end), 0) as today_total,
                 coalesce(sum(case when {$date} = ? then amount else 0 end), 0) as yesterday_total,
@@ -74,11 +78,25 @@ class DashboardController extends Controller
     }
 
     /**
+     * @return stdClass{pending_count: int, pending_total: mixed}
+     */
+    private function pendingSummary(?User $user): stdClass
+    {
+        return Expense::query()
+            ->pending()
+            ->when($user && ! $user->isSuperAdmin(), fn ($query) => $query->where('created_by', $user->id))
+            ->toBase()
+            ->selectRaw('count(*) as pending_count, coalesce(sum(amount), 0) as pending_total')
+            ->first();
+    }
+
+    /**
      * @return Collection<int, Expense>
      */
     private function expensesOn(string $date): Collection
     {
         return Expense::query()
+            ->approved()
             ->with('category:id,name')
             ->whereRaw($this->expenseDateExpression().' = ?', [$date])
             ->latest('id')
@@ -91,6 +109,7 @@ class DashboardController extends Controller
     private function recentExpenses(): Collection
     {
         return Expense::query()
+            ->approved()
             ->with('category:id,name')
             ->latest('expense_date')
             ->latest('id')
@@ -106,6 +125,7 @@ class DashboardController extends Controller
         $month = $this->monthExpression();
 
         $rows = Expense::query()
+            ->approved()
             ->whereRaw($this->expenseDateExpression().' between ? and ?', [$yearStart, $yearEnd])
             ->selectRaw($month.' as month_number, sum(amount) as total')
             ->groupByRaw($month)
@@ -138,6 +158,7 @@ class DashboardController extends Controller
     private function categoryChart(string $monthStart, string $monthEnd): array
     {
         $rows = Expense::query()
+            ->approved()
             ->select('expense_category_id')
             ->selectRaw('sum(amount) as total')
             ->whereRaw($this->expenseDateExpression().' between ? and ?', [$monthStart, $monthEnd])
@@ -166,9 +187,6 @@ class DashboardController extends Controller
      */
     private function expenseDateExpression(): string
     {
-        return match (DB::connection()->getDriverName()) {
-            'sqlite' => 'date(expense_date)',
-            default => 'expense_date',
-        };
+        return Expense::dateColumn();
     }
 }

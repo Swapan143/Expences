@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <x-pwa.meta />
     <title>Sign in — {{ config('app.name') }}</title>
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
@@ -23,6 +23,10 @@
             <div class="login-card">
                 <h2 class="h4 fw-semibold mb-1">Sign in</h2>
                 <p class="text-secondary small mb-3">Use your admin email and password.</p>
+
+                @if (session('status'))
+                    <div class="alert alert-success" role="status">{{ session('status') }}</div>
+                @endif
 
                 @if ($errors->any())
                     <div class="alert alert-danger" role="alert">
@@ -68,9 +72,12 @@
                         </div>
                     </div>
 
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1" @checked(old('remember'))>
-                        <label class="form-check-label" for="remember">Remember me</label>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1" @checked(old('remember'))>
+                            <label class="form-check-label" for="remember">Remember me</label>
+                        </div>
+                        <a class="small" href="{{ route('admin.password.request') }}">Forgot password?</a>
                     </div>
 
                     <button class="btn btn-teal w-100" type="submit">Sign in</button>
@@ -78,5 +85,6 @@
             </div>
         </section>
     </main>
+    <x-pwa.install />
 </body>
 </html>

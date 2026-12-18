@@ -8,6 +8,19 @@
 <div class="panel-card p-2">
     <h2 class="h5 mb-2">{{ $heading }}</h2>
 
+    @if ($expense->exists && $expense->isApproved())
+        <div class="alert alert-success" role="status">This expense is approved and already counts in reports.</div>
+    @elseif ($expense->exists && $expense->isPending())
+        <div class="alert alert-warning" role="status">This expense is waiting for a super admin to approve it.</div>
+    @elseif ($expense->exists && $expense->isRejected())
+        <div class="alert alert-danger" role="status">
+            This expense was rejected{{ $expense->rejection_reason ? ': '.$expense->rejection_reason : '.' }}
+            Saving it again sends it back for approval.
+        </div>
+    @elseif (! $expense->exists && ! auth()->user()->isSuperAdmin())
+        <div class="alert alert-warning" role="status">A super admin must approve this expense before it counts as final spending.</div>
+    @endif
+
     @if ($categories->isEmpty())
         <div class="alert alert-warning" role="status">Add an active category before recording an expense.</div>
     @endif

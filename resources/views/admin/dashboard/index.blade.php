@@ -5,7 +5,15 @@
 
 @section('content')
     <h2 class="h5 mb-0">Welcome, {{ auth()->user()->name }}</h2>
-    <p class="text-secondary small mb-2">You are signed in to the admin panel.</p>
+    <p class="text-secondary small mb-2">Totals below are approved expenses only.</p>
+
+    @if ((int) $pendingCount > 0)
+        <div class="alert alert-warning" role="status">
+            {{ (int) $pendingCount }} {{ \Illuminate\Support\Str::plural('expense', (int) $pendingCount) }}
+            awaiting approval ({{ $formatMoney($pendingTotal) }}).
+            <a href="{{ route('admin.expenses.index', ['status' => 'pending']) }}">Review pending</a>
+        </div>
+    @endif
 
     <div class="row g-3 mb-3">
         <div class="col-sm-6 col-xl-4">

@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <x-pwa.meta />
     <title>@yield('title', 'Admin') — {{ config('app.name') }}</title>
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
@@ -28,6 +28,9 @@
             <x-admin.footer />
         </div>
     </div>
+
+    <x-admin.bottom-nav />
+    <x-pwa.install />
 
     @stack('scripts')
 </body>

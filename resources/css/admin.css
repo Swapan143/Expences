@@ -7,11 +7,23 @@
     --gold: #fbbf24;
     --paper: #f3f4f6;
     --sidebar-width: 12.75rem;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --bottom-nav-height: 4.15rem;
+}
+
+html {
+    height: 100%;
 }
 
 body {
     background: var(--paper);
     color: var(--ink);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
 }
 
 .btn-teal {
@@ -266,10 +278,261 @@ body {
     height: 200px;
 }
 
+.expense-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.4rem;
+}
+
+.expense-calendar-weekday {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #5f6f6d;
+    text-align: center;
+}
+
+.expense-calendar-day {
+    display: flex;
+    min-height: 5.25rem;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.4rem;
+    border: 1px solid #e6ecea;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+}
+
+.expense-calendar-day:hover {
+    border-color: #ea580c;
+    color: inherit;
+}
+
+.expense-calendar-day.is-empty {
+    background: transparent;
+    border-color: transparent;
+}
+
+.expense-calendar-day.is-today {
+    box-shadow: inset 0 0 0 1px #ea580c;
+}
+
+.expense-calendar-day.is-selected,
+.expense-calendar-day.has-spend.is-selected {
+    background: #fff7ed;
+    border-color: #ea580c;
+}
+
+.expense-calendar-day.has-spend {
+    background: #fffbeb;
+}
+
+.expense-calendar-date {
+    font-weight: 600;
+}
+
+.expense-calendar-total,
+.expense-calendar-pending {
+    font-size: 0.75rem;
+    line-height: 1.2;
+}
+
+.expense-calendar-pending {
+    color: #b45309;
+}
+
+@media (max-width: 767.98px) {
+    .expense-calendar-day {
+        min-height: 4.25rem;
+        padding: 0.3rem;
+    }
+
+    .expense-calendar-total {
+        font-size: 0.68rem;
+    }
+}
+
+.admin-bottom-nav {
+    display: none;
+}
+
+.pwa-install {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(0.75rem + var(--safe-bottom));
+    z-index: 1080;
+}
+
+.pwa-install-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    background: #fff;
+    border: 1px solid #e6ecea;
+    border-radius: 0.85rem;
+    box-shadow: 0 0.75rem 1.5rem rgba(26, 29, 33, 0.12);
+}
+
+.offline-shell {
+    display: flex;
+    min-height: 100dvh;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background: linear-gradient(180deg, #9a3412 0%, #ea580c 100%);
+}
+
+.offline-card {
+    width: min(100%, 22rem);
+    padding: 1.5rem;
+    background: #fff;
+    border-radius: 1rem;
+    text-align: center;
+}
+
+.offline-card .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.65rem;
+    background: #ea580c;
+    color: #fff;
+}
+
+@media (max-width: 991.98px) {
+    .admin-shell {
+        gap: 0;
+        min-height: 100dvh;
+    }
+
+    .admin-main {
+        min-height: 100dvh;
+        gap: 0;
+        padding-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom));
+    }
+
+    .admin-header {
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+        padding-top: var(--safe-top);
+    }
+
+    .admin-header .h5 {
+        font-size: 1.05rem;
+    }
+
+    .admin-footer {
+        display: none;
+    }
+
+    .admin-content {
+        padding-bottom: 1.25rem;
+    }
+
+    .admin-content .form-control,
+    .admin-content .form-select,
+    .login-card .form-control {
+        min-height: 2.75rem;
+        font-size: 1rem;
+        padding-top: 0.45rem;
+        padding-bottom: 0.45rem;
+    }
+
+    .admin-content .btn {
+        --bs-btn-padding-y: 0.45rem;
+        --bs-btn-padding-x: 0.85rem;
+        min-height: 2.5rem;
+    }
+
+    .admin-bottom-nav {
+        display: flex;
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1040;
+        justify-content: space-around;
+        gap: 0.15rem;
+        min-height: var(--bottom-nav-height);
+        padding: 0.3rem 0.25rem calc(0.3rem + var(--safe-bottom));
+        background: #fff;
+        border-top: 1px solid #e6ecea;
+        box-shadow: 0 -0.4rem 1rem rgba(26, 29, 33, 0.06);
+    }
+
+    .admin-bottom-nav-link {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.15rem;
+        min-height: 2.75rem;
+        padding: 0.2rem 0.15rem;
+        border: 0;
+        background: transparent;
+        color: #6b7280;
+        font-size: 0.68rem;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+    }
+
+    .admin-bottom-nav-link i {
+        font-size: 1.05rem;
+    }
+
+    .admin-bottom-nav-link.active {
+        color: #9a3412;
+    }
+
+    .pwa-install {
+        bottom: calc(var(--bottom-nav-height) + 0.65rem + var(--safe-bottom));
+    }
+
+    .login-shell {
+        grid-template-columns: 1fr;
+        min-height: 100dvh;
+        padding-top: var(--safe-top);
+        padding-bottom: var(--safe-bottom);
+    }
+
+    .login-brand {
+        gap: 0.75rem;
+        min-height: auto;
+        padding: 1.25rem;
+    }
+
+    .expense-calendar-day {
+        min-height: 3.6rem;
+        padding: 0.22rem;
+    }
+
+    .expense-calendar-pending {
+        display: none;
+    }
+}
+
+@media (display-mode: standalone) {
+    .admin-header {
+        padding-top: var(--safe-top);
+    }
+}
+
 @media print {
     .admin-sidebar,
     .admin-header,
     .admin-footer,
+    .admin-bottom-nav,
+    .pwa-install,
     .no-print {
         display: none !important;
     }
@@ -288,17 +551,5 @@ body {
     .stat-card {
         border: 0;
         box-shadow: none;
-    }
-}
-
-@media (max-width: 991.98px) {
-    .login-shell {
-        grid-template-columns: 1fr;
-    }
-
-    .login-brand {
-        gap: 0.75rem;
-        min-height: auto;
-        padding: 1.25rem;
     }
 }

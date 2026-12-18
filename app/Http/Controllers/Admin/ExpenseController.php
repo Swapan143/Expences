@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\CategoryStatus;
+use App\Enums\ExpenseStatus;
 use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ExpenseRequest;
+use App\Http\Requests\Admin\RejectExpenseRequest;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\Setting;
@@ -33,6 +35,7 @@ class ExpenseController extends Controller
         $search = trim(mb_substr($request->string('search')->toString(), 0, 100));
         $categoryId = $request->integer('category') ?: null;
         $paymentMethod = PaymentMethod::tryFrom($request->string('payment_method')->toString());
+        $status = ExpenseStatus::tryFrom($request->string('status')->toString());
         $from = $this->filterDate($request->string('from')->toString());
         $to = $this->filterDate($request->string('to')->toString());
 
@@ -51,6 +54,9 @@ class ExpenseController extends Controller
             ->when($paymentMethod instanceof PaymentMethod, function (Builder $query) use ($paymentMethod): void {
                 $query->where('payment_method', $paymentMethod);
             })
+            ->when($status instanceof ExpenseStatus, function (Builder $query) use ($status): void {
+                $query->where('status', $status);
+            })
             ->when($from !== null, fn (Builder $query) => $query->dated('>=', $from))
             ->when($to !== null, fn (Builder $query) => $query->dated('<=', $to));
 
@@ -67,10 +73,12 @@ class ExpenseController extends Controller
             'formatMoney' => $this->moneyFormatter(),
             'categories' => ExpenseCategory::query()->orderBy('name')->get(['id', 'name']),
             'paymentMethods' => PaymentMethod::cases(),
+            'statuses' => ExpenseStatus::cases(),
             'filters' => [
                 'search' => $search,
                 'category' => $categoryId,
                 'payment_method' => $paymentMethod?->value ?? '',
+                'status' => $status?->value ?? '',
                 'from' => $from ?? '',
                 'to' => $to ?? '',
             ],
@@ -105,17 +113,19 @@ class ExpenseController extends Controller
     public function store(ExpenseRequest $request): RedirectResponse
     {
         $path = null;
+        $user = $request->user();
 
         try {
-            DB::transaction(function () use ($request, &$path): void {
+            DB::transaction(function () use ($request, $user, &$path): void {
                 if ($request->hasFile('receipt')) {
                     $path = $request->file('receipt')->store('receipts', 'local');
                 }
 
                 Expense::query()->create([
                     ...$this->expenseAttributes($request),
+                    ...Expense::openingApprovalFor($user),
                     'receipt_path' => $path,
-                    'created_by' => $request->user()->id,
+                    'created_by' => $user->id,
                 ]);
             });
         } catch (Throwable $exception) {
@@ -126,7 +136,9 @@ class ExpenseController extends Controller
 
         return redirect()
             ->route('admin.expenses.index')
-            ->with('status', 'Expense recorded.');
+            ->with('status', $user->isSuperAdmin()
+                ? 'Expense recorded.'
+                : 'Expense submitted for approval.');
     }
 
     /**
@@ -149,11 +161,17 @@ class ExpenseController extends Controller
     {
         $newPath = null;
         $oldPath = null;
+        $user = $request->user();
+        $wasRejected = $expense->isRejected();
 
         try {
-            DB::transaction(function () use ($request, $expense, &$newPath, &$oldPath): void {
+            DB::transaction(function () use ($request, $expense, $user, &$newPath, &$oldPath): void {
                 $expense->fill($this->expenseAttributes($request));
-                $expense->updated_by = $request->user()->id;
+                $expense->updated_by = $user->id;
+
+                if (! $user->isSuperAdmin()) {
+                    $expense->fill(Expense::openingApprovalFor($user));
+                }
 
                 if ($request->hasFile('receipt')) {
                     $newPath = $request->file('receipt')->store('receipts', 'local');
@@ -178,7 +196,41 @@ class ExpenseController extends Controller
 
         return redirect()
             ->route('admin.expenses.index')
-            ->with('status', 'Expense updated.');
+            ->with('status', $wasRejected && ! $user->isSuperAdmin()
+                ? 'Expense resubmitted for approval.'
+                : 'Expense updated.');
+    }
+
+    /**
+     * Mark a pending expense as final.
+     */
+    public function approve(Request $request, Expense $expense): RedirectResponse
+    {
+        Gate::authorize('approve', $expense);
+
+        $expense->markApproved($request->user());
+
+        return redirect()
+            ->route('admin.expenses.index', request()->query())
+            ->with('status', $expense->title.' approved.');
+    }
+
+    /**
+     * Reject a pending expense.
+     */
+    public function reject(RejectExpenseRequest $request, Expense $expense): RedirectResponse
+    {
+        Gate::authorize('reject', $expense);
+
+        $expense->markRejected(
+            $request->user(),
+            $request->validated('rejection_reason'),
+        );
+
+        return redirect()
+            ->route('admin.expenses.index', request()->query())
+            ->with('status', $expense->title.' rejected.')
+            ->with('status_level', 'warning');
     }
 
     /**

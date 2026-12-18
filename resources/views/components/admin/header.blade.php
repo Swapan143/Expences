@@ -3,16 +3,6 @@
 <header {{ $attributes->merge(['class' => 'admin-header']) }}>
     <div class="d-flex align-items-center justify-content-between gap-2 px-3 py-2">
         <div class="d-flex align-items-center gap-2">
-            <button
-                class="btn btn-outline-light d-lg-none"
-                type="button"
-                data-bs-toggle="offcanvas"
-                data-bs-target="#adminSidebar"
-                aria-controls="adminSidebar"
-                aria-label="Open menu"
-            >
-                <i class="fa-solid fa-bars"></i>
-            </button>
             <h1 class="h5 mb-0">{{ $title }}</h1>
         </div>
 
@@ -27,6 +17,12 @@
             <ul class="dropdown-menu dropdown-menu-end">
                 <li><span class="dropdown-item-text small text-secondary">{{ auth()->user()->role->label() }}</span></li>
                 <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item" href="{{ route('admin.profile.edit') }}">
+                        <i class="fa-solid fa-user me-2"></i>
+                        Profile
+                    </a>
+                </li>
                 <li>
                     <form method="POST" action="{{ route('admin.logout') }}">
                         @csrf

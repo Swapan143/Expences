@@ -32,8 +32,22 @@ class ExpensePolicy
         return $this->canChange($user, $expense);
     }
 
+    public function approve(User $user, Expense $expense): bool
+    {
+        return $user->isSuperAdmin() && $expense->isPending();
+    }
+
+    public function reject(User $user, Expense $expense): bool
+    {
+        return $user->isSuperAdmin() && $expense->isPending();
+    }
+
     private function canChange(User $user, Expense $expense): bool
     {
-        return $user->isSuperAdmin() || (int) $expense->created_by === (int) $user->id;
+        if ($user->isSuperAdmin()) {
+            return true;
+        }
+
+        return (int) $expense->created_by === (int) $user->id && ! $expense->isApproved();
     }
 }

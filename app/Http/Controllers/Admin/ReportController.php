@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\PaymentMethod;
 use App\Enums\ReportType;
-use App\Http\Controllers\Controller;
 use App\Enums\UserStatus;
+use App\Http\Controllers\Controller;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\Setting;
@@ -104,6 +104,7 @@ class ReportController extends Controller
 
         $expenses = function () use ($from, $to, $categoryId, $paymentMethod): Builder {
             return Expense::query()
+                ->approved()
                 ->when($from !== null, fn (Builder $query) => $query->dated('>=', $from))
                 ->when($to !== null, fn (Builder $query) => $query->dated('<=', $to))
                 ->when($categoryId !== null, fn (Builder $query) => $query->where('expense_category_id', $categoryId))

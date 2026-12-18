@@ -36,7 +36,7 @@ test('admins can record an expense and see the shared list', function () {
             'description' => 'Team lunch',
         ])
         ->assertRedirect(route('admin.expenses.index'))
-        ->assertSessionHas('status', 'Expense recorded.');
+        ->assertSessionHas('status', 'Expense submitted for approval.');
 
     $this->assertDatabaseHas('expenses', [
         'title' => 'Lunch',
@@ -260,7 +260,7 @@ test('deleting an expense hides it and keeps the receipt file', function () {
     $path = 'receipts/kept.png';
     Storage::disk('local')->put($path, 'png');
 
-    $expense = Expense::factory()->create([
+    $expense = Expense::factory()->pending()->create([
         'expense_category_id' => $category->id,
         'created_by' => $admin->id,
         'title' => 'Lunch',

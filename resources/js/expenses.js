@@ -65,3 +65,16 @@ document.getElementById('deleteExpenseModal')?.addEventListener('show.bs.modal',
     document.getElementById('deleteExpenseMessage').textContent =
         'Delete ' + button.getAttribute('data-expense-title') + '? This removes it from the list.';
 });
+
+document.getElementById('rejectExpenseModal')?.addEventListener('show.bs.modal', (event) => {
+    const button = event.relatedTarget;
+
+    if (! button) {
+        return;
+    }
+
+    document.getElementById('rejectExpenseForm').action = button.getAttribute('data-reject-url');
+    document.getElementById('rejectExpenseMessage').textContent =
+        'Reject ' + button.getAttribute('data-expense-title') + '? It will not count as final spending.';
+    document.getElementById('rejection_reason').value = '';
+});
