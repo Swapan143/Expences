@@ -4,9 +4,12 @@
         ['label' => 'Dashboard', 'icon' => 'fa-solid fa-gauge-high', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'superAdminOnly' => false],
         ['label' => 'Expenses', 'icon' => 'fa-solid fa-receipt', 'route' => 'admin.expenses.index', 'active' => 'admin.expenses.*', 'superAdminOnly' => false],
         ['label' => 'Calendar', 'icon' => 'fa-solid fa-calendar-days', 'route' => 'admin.calendar.index', 'active' => 'admin.calendar.*', 'superAdminOnly' => false],
+        ['label' => 'Chat', 'icon' => 'fa-solid fa-comment-dots', 'route' => 'admin.chat.index', 'active' => 'admin.chat.*', 'superAdminOnly' => false],
+        ['label' => 'Discussions', 'icon' => 'fa-solid fa-comments', 'route' => 'admin.discussions.index', 'active' => 'admin.discussions.*', 'superAdminOnly' => false],
         ['label' => 'Categories', 'icon' => 'fa-solid fa-tags', 'route' => 'admin.categories.index', 'active' => 'admin.categories.*', 'superAdminOnly' => true],
         ['label' => 'Reports', 'icon' => 'fa-solid fa-chart-column', 'route' => 'admin.reports.index', 'active' => 'admin.reports.*', 'superAdminOnly' => false],
         ['label' => 'Users', 'icon' => 'fa-solid fa-user-gear', 'route' => 'admin.users.index', 'active' => 'admin.users.*', 'superAdminOnly' => true],
+        ['label' => 'Activity', 'icon' => 'fa-solid fa-clipboard-list', 'route' => 'admin.activity.index', 'active' => 'admin.activity.*', 'superAdminOnly' => true],
         ['label' => 'Settings', 'icon' => 'fa-solid fa-gear', 'route' => 'admin.settings.index', 'active' => 'admin.settings.*', 'superAdminOnly' => true],
     ];
 @endphp

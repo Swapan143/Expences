@@ -61,6 +61,9 @@ test('an inactive account is signed out from every admin area', function () {
         'admin.categories.index',
         'admin.users.index',
         'admin.settings.index',
+        'admin.activity.index',
+        'admin.discussions.index',
+        'admin.chat.index',
     ] as $name) {
         $this->actingAs($admin)
             ->get(route($name))
@@ -80,6 +83,9 @@ test('each role can open only its own screens', function () {
         'admin.expenses.index',
         'admin.expenses.create',
         'admin.reports.index',
+        'admin.discussions.index',
+        'admin.discussions.create',
+        'admin.chat.index',
     ] as $name) {
         $this->actingAs($admin)->get(route($name))->assertOk();
     }
@@ -87,6 +93,7 @@ test('each role can open only its own screens', function () {
     $this->actingAs($admin)->get(route('admin.categories.index'))->assertForbidden();
     $this->actingAs($admin)->get(route('admin.users.index'))->assertForbidden();
     $this->actingAs($admin)->get(route('admin.settings.index'))->assertForbidden();
+    $this->actingAs($admin)->get(route('admin.activity.index'))->assertForbidden();
     $this->actingAs($admin)
         ->get(route('admin.reports.index', ['type' => 'yearly']))
         ->assertForbidden();
@@ -100,6 +107,10 @@ test('each role can open only its own screens', function () {
         'admin.users.create',
         'admin.reports.index',
         'admin.settings.index',
+        'admin.activity.index',
+        'admin.discussions.index',
+        'admin.discussions.create',
+        'admin.chat.index',
     ] as $name) {
         $this->actingAs($super)->get(route($name))->assertOk();
     }

@@ -13,6 +13,7 @@ export default defineConfig({
                 'resources/js/admin.js',
                 'resources/js/dashboard.js',
                 'resources/js/expenses.js',
+                'resources/js/chat.js',
             ],
             refresh: true,
             fonts: [

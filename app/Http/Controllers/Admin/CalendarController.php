@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Expense;
+use App\Models\Meeting;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -23,15 +25,19 @@ class CalendarController extends Controller
         $end = $month->copy()->endOfMonth();
         $selected = $this->selectedDay($request, $start, $end);
         $formatMoney = $this->moneyFormatter();
+        $meetingCounts = $this->meetingCounts($start, $end);
 
         return view('admin.calendar.index', [
             'month' => $month,
             'previousMonth' => $month->copy()->subMonthNoOverflow(),
             'nextMonth' => $month->copy()->addMonthNoOverflow(),
-            'days' => $this->days($start, $end, $formatMoney),
+            'days' => $this->days($start, $end, $formatMoney, $meetingCounts),
             'leadingBlanks' => $start->dayOfWeekIso - 1,
             'selected' => $selected,
             'selectedExpenses' => $selected === null ? collect() : $this->expensesOn($selected),
+            'selectedMeetings' => $selected === null ? collect() : $this->meetingsOn($selected),
+            'employees' => User::query()->active()->orderBy('name')->get(['id', 'name', 'email', 'role']),
+            'openMeetingModal' => $request->boolean('meeting') || $request->session()->hasOldInput('start_date'),
             'formatMoney' => $formatMoney,
         ]);
     }
@@ -71,9 +77,10 @@ class CalendarController extends Controller
     }
 
     /**
-     * @return array<string, array{total: float, approved: int, pending: int, label: string}>
+     * @param  array<string, int>  $meetingCounts
+     * @return array<string, array{total: float, approved: int, pending: int, meetings: int, label: string}>
      */
-    private function days(Carbon $start, Carbon $end, callable $formatMoney): array
+    private function days(Carbon $start, Carbon $end, callable $formatMoney, array $meetingCounts): array
     {
         $date = Expense::dateColumn();
 
@@ -110,11 +117,38 @@ class CalendarController extends Controller
                 'total' => $total,
                 'approved' => (int) ($row?->expense_count ?? 0),
                 'pending' => (int) ($pending[(string) $key] ?? 0),
+                'meetings' => (int) ($meetingCounts[$key] ?? 0),
                 'label' => $formatMoney($total),
             ];
         }
 
         return $days;
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function meetingCounts(Carbon $start, Carbon $end): array
+    {
+        return Meeting::query()
+            ->where('starts_at', '>=', $start->copy()->startOfDay())
+            ->where('starts_at', '<=', $end->copy()->endOfDay())
+            ->get(['id', 'starts_at'])
+            ->countBy(fn (Meeting $meeting): string => $meeting->starts_at?->toDateString() ?? '')
+            ->all();
+    }
+
+    /**
+     * @return Collection<int, Meeting>
+     */
+    private function meetingsOn(Carbon $day): Collection
+    {
+        return Meeting::query()
+            ->with(['creator:id,name', 'attendees:id,name'])
+            ->where('starts_at', '>=', $day->copy()->startOfDay())
+            ->where('starts_at', '<=', $day->copy()->endOfDay())
+            ->orderBy('starts_at')
+            ->get();
     }
 
     /**

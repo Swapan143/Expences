@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Admin\Auth;
 
+use App\Enums\ActivityAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Auth\LoginRequest;
+use App\Support\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,6 +30,8 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
+        ActivityLogger::log(ActivityAction::LoggedIn, $request->user());
+
         return redirect()->intended(route('admin.dashboard'));
     }
 
@@ -36,6 +40,8 @@ class LoginController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        ActivityLogger::log(ActivityAction::LoggedOut);
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

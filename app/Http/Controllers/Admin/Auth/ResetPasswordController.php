@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Admin\Auth;
 
+use App\Enums\ActivityAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Auth\ResetPasswordRequest;
 use App\Models\User;
+use App\Support\ActivityLogger;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,7 +39,10 @@ class ResetPasswordController extends Controller
                 $user->forceFill([
                     'password' => $password,
                     'remember_token' => Str::random(60),
-                ])->save();
+                ]);
+
+                ActivityLogger::withoutLogging(fn () => $user->save());
+                ActivityLogger::log(ActivityAction::PasswordReset, $user, actor: $user);
 
                 event(new PasswordReset($user));
             },

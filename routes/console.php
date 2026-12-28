@@ -15,3 +15,7 @@ Schedule::command('expenses:send-summary daily')
 Schedule::command('expenses:send-summary weekly')
     ->weeklyOn(1, '08:00')
     ->withoutOverlapping();
+
+Schedule::command('meetings:send-reminders')
+    ->everyMinute()
+    ->withoutOverlapping();

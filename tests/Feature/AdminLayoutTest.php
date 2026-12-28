@@ -16,6 +16,8 @@ test('admins see their menu and not super admin items', function () {
         ->assertSee('Dashboard')
         ->assertSee('Expenses')
         ->assertSee('Calendar')
+        ->assertSee('Chat')
+        ->assertSee('Discussions')
         ->assertSee('Reports')
         ->assertSee('Profile')
         ->assertSee('Log out')
@@ -26,6 +28,7 @@ test('admins see their menu and not super admin items', function () {
         ->assertSee('aria-current="page"', false)
         ->assertDontSee('Categories')
         ->assertDontSee('Users')
+        ->assertDontSee('Activity')
         ->assertDontSee('Settings');
 });
 
@@ -35,8 +38,11 @@ test('super admins see the full menu', function () {
     $this->actingAs($admin)
         ->get(route('admin.dashboard'))
         ->assertOk()
+        ->assertSee('Chat')
+        ->assertSee('Discussions')
         ->assertSee('Categories')
         ->assertSee('Users')
+        ->assertSee('Activity')
         ->assertSee('Settings')
         ->assertSee(config('app.name'));
 });
