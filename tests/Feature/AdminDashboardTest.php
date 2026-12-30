@@ -18,6 +18,8 @@ test('the dashboard shows zero totals when no expenses exist', function () {
         ->assertSee('data-stat="categories">2', false)
         ->assertSee('No expenses recorded today.')
         ->assertSee('No expenses recorded this month.')
+        ->assertSee('Same as yesterday')
+        ->assertSee('Same as last month')
         ->assertSee('id="monthly-expense-chart"', false);
 });
 
@@ -71,6 +73,7 @@ test('the dashboard totals exclude soft deleted expenses', function () {
         ->assertSee('data-stat="current-month">₹'.number_format($currentMonth, 2), false)
         ->assertSee('data-stat="previous-month">₹'.number_format($previousMonth, 2), false)
         ->assertSee('data-stat="overall">₹165.00', false)
+        ->assertSee('150% higher than yesterday')
         ->assertSee('Lunch')
         ->assertSee('Taxi')
         ->assertSee('Old bill')

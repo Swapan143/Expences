@@ -21,6 +21,8 @@ test('admins see their menu and not super admin items', function () {
         ->assertSee('Reports')
         ->assertSee('Profile')
         ->assertSee('Log out')
+        ->assertSee('Switch to dark mode')
+        ->assertSee('id="theme-toggle"', false)
         ->assertSee('admin-bottom-nav', false)
         ->assertSee('Spend')
         ->assertSee('More')

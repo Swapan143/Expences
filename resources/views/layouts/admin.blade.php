@@ -2,6 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
+    <x-theme.boot />
     <x-pwa.meta />
     <title>@yield('title', 'Admin') — {{ config('app.name') }}</title>
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
@@ -14,14 +15,6 @@
             <x-admin.header :title="$__env->yieldContent('page', 'Dashboard')" />
 
             <main class="admin-content p-3">
-                @if (session('status'))
-                    <div @class([
-                        'alert',
-                        'alert-warning' => session('status_level') === 'warning',
-                        'alert-success' => session('status_level') !== 'warning',
-                    ]) role="status">{{ session('status') }}</div>
-                @endif
-
                 @yield('content')
             </main>
 
@@ -29,6 +22,7 @@
         </div>
     </div>
 
+    <x-app-toast />
     <x-admin.bottom-nav />
     <x-pwa.install />
 

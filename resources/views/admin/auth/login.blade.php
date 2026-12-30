@@ -2,6 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
+    <x-theme.boot />
     <x-pwa.meta />
     <title>Sign in — {{ config('app.name') }}</title>
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
@@ -23,10 +24,6 @@
             <div class="login-card">
                 <h2 class="h4 fw-semibold mb-1">Sign in</h2>
                 <p class="text-secondary small mb-3">Use your admin email and password.</p>
-
-                @if (session('status'))
-                    <div class="alert alert-success" role="status">{{ session('status') }}</div>
-                @endif
 
                 @if ($errors->any())
                     <div class="alert alert-danger" role="alert">
@@ -85,6 +82,7 @@
             </div>
         </section>
     </main>
+    <x-app-toast />
     <x-pwa.install />
 </body>
 </html>

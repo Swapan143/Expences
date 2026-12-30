@@ -4,8 +4,10 @@
 @section('page', 'Dashboard')
 
 @section('content')
-    <h2 class="h5 mb-0">Welcome, {{ auth()->user()->name }}</h2>
-    <p class="text-secondary small mb-2">Totals below are approved expenses only.</p>
+    <div class="page-intro mb-3">
+        <h2 class="h4 mb-1">Welcome, {{ auth()->user()->name }}</h2>
+        <p class="text-secondary mb-0">Totals below are approved expenses only.</p>
+    </div>
 
     @if ((int) $pendingCount > 0)
         <div class="alert alert-warning" role="status">
@@ -17,47 +19,67 @@
 
     <div class="row g-3 mb-3">
         <div class="col-sm-6 col-xl-4">
-            <article class="stat-card">
-                <p class="stat-label mb-1"><i class="fa-solid fa-calendar-day me-2"></i>Today</p>
-                <p class="stat-value mb-0" data-stat="today">{{ $formatMoney($todayTotal) }}</p>
-            </article>
+            @include('admin.dashboard.stat', [
+                'accent' => 'orange',
+                'icon' => 'fa-calendar-day',
+                'label' => 'Today',
+                'stat' => 'today',
+                'value' => $formatMoney($todayTotal),
+                'delta' => $todayDelta,
+            ])
         </div>
         <div class="col-sm-6 col-xl-4">
-            <article class="stat-card">
-                <p class="stat-label mb-1"><i class="fa-solid fa-clock-rotate-left me-2"></i>Yesterday</p>
-                <p class="stat-value mb-0" data-stat="yesterday">{{ $formatMoney($yesterdayTotal) }}</p>
-            </article>
+            @include('admin.dashboard.stat', [
+                'accent' => 'amber',
+                'icon' => 'fa-clock-rotate-left',
+                'label' => 'Yesterday',
+                'stat' => 'yesterday',
+                'value' => $formatMoney($yesterdayTotal),
+            ])
         </div>
         <div class="col-sm-6 col-xl-4">
-            <article class="stat-card">
-                <p class="stat-label mb-1"><i class="fa-solid fa-calendar me-2"></i>This month</p>
-                <p class="stat-value mb-0" data-stat="current-month">{{ $formatMoney($currentMonthTotal) }}</p>
-            </article>
+            @include('admin.dashboard.stat', [
+                'accent' => 'brown',
+                'icon' => 'fa-calendar',
+                'label' => 'This month',
+                'stat' => 'current-month',
+                'value' => $formatMoney($currentMonthTotal),
+                'delta' => $monthDelta,
+            ])
         </div>
         <div class="col-sm-6 col-xl-4">
-            <article class="stat-card">
-                <p class="stat-label mb-1"><i class="fa-solid fa-calendar-minus me-2"></i>Previous month</p>
-                <p class="stat-value mb-0" data-stat="previous-month">{{ $formatMoney($previousMonthTotal) }}</p>
-            </article>
+            @include('admin.dashboard.stat', [
+                'accent' => 'gold',
+                'icon' => 'fa-calendar-minus',
+                'label' => 'Previous month',
+                'stat' => 'previous-month',
+                'value' => $formatMoney($previousMonthTotal),
+            ])
         </div>
         <div class="col-sm-6 col-xl-4">
-            <article class="stat-card">
-                <p class="stat-label mb-1"><i class="fa-solid fa-wallet me-2"></i>Total expenses</p>
-                <p class="stat-value mb-0" data-stat="overall">{{ $formatMoney($overallTotal) }}</p>
-            </article>
+            @include('admin.dashboard.stat', [
+                'accent' => 'deep',
+                'icon' => 'fa-wallet',
+                'label' => 'Total expenses',
+                'stat' => 'overall',
+                'value' => $formatMoney($overallTotal),
+            ])
         </div>
         <div class="col-sm-6 col-xl-4">
-            <article class="stat-card">
-                <p class="stat-label mb-1"><i class="fa-solid fa-tags me-2"></i>Total categories</p>
-                <p class="stat-value mb-0" data-stat="categories">{{ $categoryCount }}</p>
-            </article>
+            @include('admin.dashboard.stat', [
+                'accent' => 'stone',
+                'icon' => 'fa-tags',
+                'label' => 'Total categories',
+                'stat' => 'categories',
+                'value' => $categoryCount,
+            ])
         </div>
     </div>
 
     <div class="row g-3 mb-3">
         <div class="col-lg-7">
             <section class="panel-card p-2">
-                <h3 class="h6 mb-2">Monthly expenses · {{ $chartYear }}</h3>
+                <h3 class="h6 mb-3">Monthly expenses · {{ $chartYear }}</h3>
                 <div class="chart-box">
                     <canvas id="monthly-expense-chart" data-chart='@json($monthlyChart)'></canvas>
                 </div>
@@ -65,9 +87,9 @@
         </div>
         <div class="col-lg-5">
             <section class="panel-card p-2">
-                <h3 class="h6 mb-2">Spending by category</h3>
+                <h3 class="h6 mb-3">Spending by category</h3>
                 @if ($categoryChart['labels'] === [])
-                    <p class="text-secondary mb-0">No expenses recorded this month.</p>
+                    <x-empty-state icon="fa-solid fa-chart-pie" message="No expenses recorded this month." />
                 @else
                     <div class="chart-box">
                         <canvas id="category-expense-chart" data-chart='@json($categoryChart)'></canvas>
@@ -80,9 +102,9 @@
     <div class="row g-3">
         <div class="col-lg-5">
             <section class="panel-card p-2">
-                <h3 class="h6 mb-2">Today's expense summary</h3>
+                <h3 class="h6 mb-3">Today's expense summary</h3>
                 @if ($todayExpenses->isEmpty())
-                    <p class="text-secondary mb-0">No expenses recorded today.</p>
+                    <x-empty-state icon="fa-solid fa-mug-saucer" message="No expenses recorded today." />
                 @else
                     <div class="table-responsive">
                         <table class="table table-sm align-middle mb-0">
@@ -109,9 +131,9 @@
         </div>
         <div class="col-lg-7">
             <section class="panel-card p-2">
-                <h3 class="h6 mb-2">Recent expenses</h3>
+                <h3 class="h6 mb-3">Recent expenses</h3>
                 @if ($recentExpenses->isEmpty())
-                    <p class="text-secondary mb-0">No expenses recorded yet.</p>
+                    <x-empty-state icon="fa-solid fa-receipt" message="No expenses recorded yet." />
                 @else
                     <div class="table-responsive">
                         <table class="table table-sm align-middle mb-0">

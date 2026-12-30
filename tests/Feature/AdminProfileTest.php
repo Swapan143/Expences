@@ -23,6 +23,13 @@ test('an admin can update their name without a password', function () {
         ->assertSessionHas('status', 'Profile saved.');
 
     expect($admin->fresh()->name)->toBe('Asha Admin');
+
+    $this->actingAs($admin)
+        ->withSession(['status' => 'Profile saved.'])
+        ->get(route('admin.profile.edit'))
+        ->assertOk()
+        ->assertSee('id="app-toast"', false)
+        ->assertSee('Profile saved.');
 });
 
 test('changing email or password requires the current password', function () {

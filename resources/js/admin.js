@@ -79,3 +79,44 @@ if (installBanner) {
         installBanner.classList.add('d-none');
     });
 }
+
+const themeToggle = document.getElementById('theme-toggle');
+const themeIcon = themeToggle?.querySelector('i');
+
+function themeIsDark() {
+    return document.documentElement.classList.contains('theme-dark');
+}
+
+function syncThemeToggle() {
+    if (! themeToggle || ! themeIcon) {
+        return;
+    }
+
+    const dark = themeIsDark();
+
+    themeIcon.classList.toggle('fa-moon', ! dark);
+    themeIcon.classList.toggle('fa-sun', dark);
+    themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    themeToggle.setAttribute('title', dark ? 'Light mode' : 'Dark mode');
+}
+
+syncThemeToggle();
+
+themeToggle?.addEventListener('click', () => {
+    const dark = ! themeIsDark();
+
+    document.documentElement.classList.toggle('theme-dark', dark);
+
+    try {
+        window.localStorage.setItem('dem-theme', dark ? 'dark' : 'light');
+    } catch (error) {
+        // Private mode can block localStorage.
+    }
+
+    syncThemeToggle();
+    window.dispatchEvent(new Event('dem-theme-change'));
+});
+
+document.querySelectorAll('.app-toast').forEach((toast) => {
+    bootstrap.Toast.getOrCreateInstance(toast).show();
+});

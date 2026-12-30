@@ -41,6 +41,8 @@ class DashboardController extends Controller
             'currentMonthTotal' => $totals->current_month_total,
             'previousMonthTotal' => $totals->previous_month_total,
             'overallTotal' => $totals->overall_total,
+            'todayDelta' => $this->delta($totals->today_total, $totals->yesterday_total, 'yesterday'),
+            'monthDelta' => $this->delta($totals->current_month_total, $totals->previous_month_total, 'last month'),
             'categoryCount' => ExpenseCategory::query()->count(),
             'pendingCount' => $pending->pending_count,
             'pendingTotal' => $pending->pending_total,
@@ -75,6 +77,36 @@ class DashboardController extends Controller
                 [$today, $yesterday, $monthStart, $monthEnd, $previousStart, $previousEnd],
             )
             ->first();
+    }
+
+    /**
+     * @return array{direction: string, label: string}
+     */
+    private function delta(mixed $current, mixed $previous, string $versus): array
+    {
+        $current = (float) $current;
+        $previous = (float) $previous;
+
+        if (abs($previous) < 0.001 && abs($current) < 0.001) {
+            return ['direction' => 'flat', 'label' => 'Same as '.$versus];
+        }
+
+        if (abs($previous) < 0.001) {
+            return ['direction' => 'up', 'label' => 'Up from '.$versus];
+        }
+
+        $percent = (int) round((($current - $previous) / $previous) * 100);
+
+        if ($percent === 0) {
+            return ['direction' => 'flat', 'label' => 'Same as '.$versus];
+        }
+
+        $direction = $percent > 0 ? 'up' : 'down';
+
+        return [
+            'direction' => $direction,
+            'label' => abs($percent).'% '.($direction === 'up' ? 'higher' : 'lower').' than '.$versus,
+        ];
     }
 
     /**
