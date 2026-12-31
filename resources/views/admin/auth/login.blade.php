@@ -10,20 +10,27 @@
 <body>
     <main class="login-shell">
         <section class="login-brand">
-            <div>
-                <span class="brand-mark mb-2" aria-hidden="true">
+            <div class="login-brand-content">
+                <span class="brand-mark mb-3" aria-hidden="true">
                     <i class="fa-solid fa-wallet"></i>
                 </span>
-                <h1 class="h3 fw-semibold mb-2">{{ config('app.name') }}</h1>
-                <p class="mb-0 text-white-50">Track daily spending, categories, and reports from one admin panel.</p>
+                <p class="login-kicker">Admin portal</p>
+                <h1 class="login-brand-title">{{ config('app.name') }}</h1>
+                <p class="login-brand-copy">Track daily spending, categories, and reports from one admin panel.</p>
+                <ul class="login-highlights">
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i> Approved totals at a glance</li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i> Categories, reports, and activity</li>
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i> Secure access for issued accounts</li>
+                </ul>
             </div>
-            <p class="mb-0 small text-white-50">Super admins and admins sign in with the account issued to them.</p>
+            <p class="login-brand-foot">Super admins and admins sign in with the account issued to them.</p>
         </section>
 
         <section class="login-panel">
             <div class="login-card">
-                <h2 class="h4 fw-semibold mb-1">Sign in</h2>
-                <p class="text-secondary small mb-3">Use your admin email and password.</p>
+                <p class="login-card-kicker">Welcome back</p>
+                <h2 class="login-card-title">Sign in</h2>
+                <p class="login-card-copy">Use your admin email and password.</p>
 
                 @if ($errors->any())
                     <div class="alert alert-danger" role="alert">
@@ -34,7 +41,7 @@
                 <form method="POST" action="{{ route('admin.login.store') }}" novalidate>
                     @csrf
 
-                    <div class="mb-2">
+                    <div class="login-field">
                         <label for="email" class="form-label">Email</label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="fa-solid fa-envelope"></i></span>
@@ -51,7 +58,7 @@
                         </div>
                     </div>
 
-                    <div class="mb-2">
+                    <div class="login-field">
                         <label for="password" class="form-label">Password</label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
@@ -69,15 +76,15 @@
                         </div>
                     </div>
 
-                    <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="login-row">
                         <div class="form-check mb-0">
                             <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1" @checked(old('remember'))>
                             <label class="form-check-label" for="remember">Remember me</label>
                         </div>
-                        <a class="small" href="{{ route('admin.password.request') }}">Forgot password?</a>
+                        <a class="login-link" href="{{ route('admin.password.request') }}">Forgot password?</a>
                     </div>
 
-                    <button class="btn btn-teal w-100" type="submit">Sign in</button>
+                    <button class="btn btn-teal w-100 login-submit" type="submit">Sign in</button>
                 </form>
             </div>
         </section>

@@ -10,19 +10,21 @@
 <body>
     <main class="login-shell">
         <section class="login-brand">
-            <div>
-                <span class="brand-mark mb-2" aria-hidden="true">
+            <div class="login-brand-content">
+                <span class="brand-mark mb-3" aria-hidden="true">
                     <i class="fa-solid fa-wallet"></i>
                 </span>
-                <h1 class="h3 fw-semibold mb-2">{{ config('app.name') }}</h1>
-                <p class="mb-0 text-white-50">We will email a reset link if the account is active.</p>
+                <p class="login-kicker">Admin portal</p>
+                <h1 class="login-brand-title">{{ config('app.name') }}</h1>
+                <p class="login-brand-copy">We will email a reset link if the account is active.</p>
             </div>
         </section>
 
         <section class="login-panel">
             <div class="login-card">
-                <h2 class="h4 fw-semibold mb-1">Forgot password</h2>
-                <p class="text-secondary small mb-3">Enter the email on your admin account.</p>
+                <p class="login-card-kicker">Account recovery</p>
+                <h2 class="login-card-title">Forgot password</h2>
+                <p class="login-card-copy">Enter the email on your admin account.</p>
 
                 @if ($errors->any())
                     <div class="alert alert-danger" role="alert">
@@ -33,7 +35,7 @@
                 <form method="POST" action="{{ route('admin.password.email') }}" novalidate>
                     @csrf
 
-                    <div class="mb-3">
+                    <div class="login-field">
                         <label for="email" class="form-label">Email</label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="fa-solid fa-envelope"></i></span>
@@ -50,11 +52,11 @@
                         </div>
                     </div>
 
-                    <button class="btn btn-teal w-100" type="submit">Send reset link</button>
+                    <button class="btn btn-teal w-100 login-submit" type="submit">Send reset link</button>
                 </form>
 
                 <p class="mb-0 mt-3 text-center">
-                    <a class="small" href="{{ route('admin.login') }}">Back to sign in</a>
+                    <a class="login-link" href="{{ route('admin.login') }}">Back to sign in</a>
                 </p>
             </div>
         </section>

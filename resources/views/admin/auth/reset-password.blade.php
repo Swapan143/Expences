@@ -10,19 +10,21 @@
 <body>
     <main class="login-shell">
         <section class="login-brand">
-            <div>
-                <span class="brand-mark mb-2" aria-hidden="true">
+            <div class="login-brand-content">
+                <span class="brand-mark mb-3" aria-hidden="true">
                     <i class="fa-solid fa-wallet"></i>
                 </span>
-                <h1 class="h3 fw-semibold mb-2">{{ config('app.name') }}</h1>
-                <p class="mb-0 text-white-50">Choose a new password for your admin account.</p>
+                <p class="login-kicker">Admin portal</p>
+                <h1 class="login-brand-title">{{ config('app.name') }}</h1>
+                <p class="login-brand-copy">Choose a new password for your admin account.</p>
             </div>
         </section>
 
         <section class="login-panel">
             <div class="login-card">
-                <h2 class="h4 fw-semibold mb-1">Reset password</h2>
-                <p class="text-secondary small mb-3">Use at least 8 characters.</p>
+                <p class="login-card-kicker">Account recovery</p>
+                <h2 class="login-card-title">Reset password</h2>
+                <p class="login-card-copy">Use at least 8 characters.</p>
 
                 @if ($errors->any())
                     <div class="alert alert-danger" role="alert">
@@ -34,7 +36,7 @@
                     @csrf
                     <input type="hidden" name="token" value="{{ $token }}">
 
-                    <div class="mb-2">
+                    <div class="login-field">
                         <label for="email" class="form-label">Email</label>
                         <input
                             id="email"
@@ -47,7 +49,7 @@
                         >
                     </div>
 
-                    <div class="mb-2">
+                    <div class="login-field">
                         <label for="password" class="form-label">New password</label>
                         <input
                             id="password"
@@ -59,7 +61,7 @@
                         >
                     </div>
 
-                    <div class="mb-3">
+                    <div class="login-field">
                         <label for="password_confirmation" class="form-label">Confirm password</label>
                         <input
                             id="password_confirmation"
@@ -71,7 +73,7 @@
                         >
                     </div>
 
-                    <button class="btn btn-teal w-100" type="submit">Update password</button>
+                    <button class="btn btn-teal w-100 login-submit" type="submit">Update password</button>
                 </form>
             </div>
         </section>
